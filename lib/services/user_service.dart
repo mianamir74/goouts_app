@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/pin_hasher.dart';
+import 'welcome_offer_service.dart';
 // referral_service import removed 3 August 2026: the only use was
 // ReferralService.generateInviteCode() at registration, which allocated an
 // invite code with no uniqueness check. Codes now come from ensureInviteCode.
@@ -72,7 +73,12 @@ class UserService {
       }
     } catch (_) {}
 
+    // The welcome offer this phone showed before sign up (30 Nov 2026). The
+    // server honours it for 30 minutes, see welcome_offer_service.dart.
+    final offerSeen = await WelcomeOfferService.seenForSignup();
+
     await _db.collection('users').doc(user.uid).set({
+      if (offerSeen != null) 'welcomeOfferSeen': offerSeen,
       'uid': user.uid,
       'phone': user.phoneNumber ?? '',
       'prefix': prefix,

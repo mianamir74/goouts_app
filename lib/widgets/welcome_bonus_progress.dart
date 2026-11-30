@@ -472,8 +472,8 @@ class WelcomeBonusProgress extends StatelessWidget {
   Widget _infoBox(WelcomeBonusState s) {
     String text;
     if (s.isCompleted) {
-      text = 'Now invite friends. You earn £5 for each friend who completes '
-          'three purchases, up to 20 friends.';
+      text = 'Now invite friends. You earn a reward for each friend who '
+          'completes three purchases, up to 20 friends.';
     } else if (s.isExpired) {
       text = 'The time to unlock the rest of your welcome bonus has passed. '
           'You still earn cashback on every purchase.';
@@ -589,7 +589,7 @@ class WelcomeBonusScreen extends StatelessWidget {
                           },
                           child: Text(
                             (completed || legacy)
-                                ? 'Invite a friend, earn £5'
+                                ? 'Invite a friend, earn rewards'
                                 : 'Find a partner nearby',
                             style: GoogleFonts.inter(
                               fontSize: 16,

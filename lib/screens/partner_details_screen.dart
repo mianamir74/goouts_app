@@ -3397,7 +3397,9 @@ class _SocialBoostSheetState extends State<_SocialBoostSheet> {
         // Caption with the required tags, ready to paste into Instagram.
         final tags = _requiredTags.join(' ');
         await Clipboard.setData(ClipboardData(
-            text: 'Great visit to ${widget.quote['partnerName'] ?? ''}! '
+            // "#ad" first: this is a paid post (ASA / CMA rules on
+            // incentivised social posts), added 29 Nov 2026.
+            text: '#ad Great visit to ${widget.quote['partnerName'] ?? ''}! '
                 '$tags #GoOuts'));
         if (mounted) setState(() => _state = 'submitted');
         return;
@@ -3717,7 +3719,9 @@ class _SocialBoostSheetState extends State<_SocialBoostSheet> {
           Text(
             'Now post on Instagram'
             '${tags.isEmpty ? '' : ' and tag ${tags.join(' and ')}'}. '
-            'We\'ve copied a caption for you. Once we\'ve checked the post '
+            'We\'ve copied a caption for you. Keep #ad at the start: this '
+            'is a paid post and UK advertising rules require it to be clearly labelled. '
+            'Once we\'ve checked the post '
             'and it has stayed up for $_holdDays days, your bonus is added '
             'to your cashback. Nothing is added yet.',
             style: GoogleFonts.inter(

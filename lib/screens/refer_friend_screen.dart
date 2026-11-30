@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'dart:async';
 import '../services/referral_service.dart';
+import '../services/welcome_offer_service.dart';
 import '../widgets/goouts_sheet.dart';
 
 class ReferFriendScreen extends StatefulWidget {
@@ -25,12 +27,29 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
   Map<String, dynamic>? _stats;
   bool                  _loading = true;
   bool                  _copied  = false;
+  // Live offer for NEW friends (30 Nov 2026): changes when GoOuts moves to the
+  // next bonus wave. Friends already signed up keep their own amount.
+  WelcomeOffer          _offer   = WelcomeOffer.fallback;
+  StreamSubscription<WelcomeOffer>? _offerSub;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _offerSub = WelcomeOfferService.stream().listen((o) {
+      if (mounted) setState(() => _offer = o);
+    });
   }
+
+  @override
+  void dispose() {
+    _offerSub?.cancel();
+    super.dispose();
+  }
+
+  /// "£4" once loaded, "a reward" until then.
+  String get _reward => _offer.live ? _offer.rewardText : 'a reward';
+  String get _friendGets => _offer.live ? _offer.totalText : 'a';
 
   Future<void> _load() async {
     final code  = await _referralService.getMyInviteCode();
@@ -161,7 +180,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                       fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
             const SizedBox(height: 16),
-            Text('Invite a friend.\nEarn £5 yourself.',
+            Text(_offer.live ? 'Invite a friend.\nEarn $_reward yourself.' : 'Invite a friend.\nEarn rewards yourself.',
                 style: GoogleFonts.inter(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
@@ -175,7 +194,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
               // DELIVERED, not when it is placed, so a cancelled order never
               // pays out. Do not soften this back to "places" without changing
               // the trigger too.
-              'Every time a friend signs up with your code and completes their three welcome purchases, £5 lands in your wallet automatically. You can earn for up to 20 friends. You will be notified the moment it arrives.',
+              'Every time a friend signs up with your code and completes their three welcome purchases, $_reward lands in your wallet automatically. You can earn for up to 20 friends. You will be notified the moment it arrives.\n\nToday\'s offer: your friend gets $_friendGets welcome bonus and you earn $_reward. The amount is fixed when your friend signs up.',
               style: GoogleFonts.inter(
                   fontSize: 13,
                   color: Colors.white.withValues(alpha: 0.85),
@@ -304,14 +323,14 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
               number: '2',
               color: const Color(0xFFF59E0B),
               title: 'They sign up and order',
-              desc: 'Your friend creates their GoOuts account using your invite code and makes three purchases of £5 or more to unlock their own £5 welcome bonus.',
+              desc: 'Your friend creates their GoOuts account using your invite code and makes three purchases of ${_offer.minSpendText} or more to unlock their own $_friendGets welcome bonus.',
             ),
             _stepConnector(),
             _step(
               number: '3',
               color: _green,
-              title: '£5 lands in your wallet',
-              desc: 'You get notified instantly. £5 is automatically credited to your GoOuts wallet when your friend completes their third purchase. Up to 20 friends.',
+              title: _offer.live ? '$_reward lands in your wallet' : 'Your reward lands in your wallet',
+              desc: 'You get notified instantly. Your reward is automatically credited to your GoOuts wallet when your friend completes their third purchase. Up to 20 friends.',
             ),
           ],
         ),
@@ -468,7 +487,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                 style: GoogleFonts.inter(
                     fontSize: 15, fontWeight: FontWeight.w700, color: _dark)),
             const SizedBox(height: 6),
-            Text('Share your code and start earning £5 for every friend who joins and buys.',
+            Text('Share your code and start earning $_reward for every friend who joins and buys.',
                 style: GoogleFonts.inter(
                     fontSize: 13, color: Colors.grey[500], height: 1.5),
                 textAlign: TextAlign.center),
@@ -500,6 +519,8 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
             final done = r['rewarded'] as bool? ?? false;
             // What was actually paid for this friend. See ReferralService.
             final paid = (r['amount'] as double?) ?? 0.0;
+            // What this friend will earn you, fixed by the wave they joined in.
+            final pending = r['pending'] as double?;
             return Column(
               children: [
                 if (i > 0) Divider(height: 1, color: Colors.grey[100]),
@@ -549,7 +570,9 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                               ? (paid > 0
                                   ? '+£${paid.toStringAsFixed(2)}'
                                   : 'Limit reached')
-                              : 'Pending',
+                              : (pending != null && pending > 0
+                                  ? '${WelcomeOffer.gbp(pending)} pending'
+                                  : 'Pending'),
                           style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

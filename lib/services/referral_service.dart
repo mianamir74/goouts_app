@@ -142,6 +142,11 @@ class ReferralService {
               ? (data['rewardAmount'] as num).toDouble()
               : ((data['rewarded'] as bool? ?? false) ? 2.0 : 0.0),
           'joinedAt': data['joinedAt'],
+          // Added 30 Nov 2026: what this friend WILL earn you when they finish,
+          // fixed by the bonus wave they joined in (set by the server).
+          'pending': data['pendingReward'] is num
+              ? (data['pendingReward'] as num).toDouble()
+              : null,
         };
       }).toList();
 

@@ -72,8 +72,18 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
     super.initState();
     _venue = widget.venue;
     _load();
+    _warmUp();
     _bill.addListener(() => setState(() {}));
     _use.addListener(() => setState(() {}));
+  }
+
+  // 26 Nov 2026: wake the payment function while the customer types the bill,
+  // so Pay answers at once. Fire and forget: a failure here changes nothing.
+  void _warmUp() {
+    FirebaseFunctions.instanceFor(region: 'europe-west1')
+        .httpsCallable('createWalkInClaim')
+        .call(<String, dynamic>{'warmup': true})
+        .then((_) {}, onError: (_) {});
   }
 
   Future<void> _load() async {

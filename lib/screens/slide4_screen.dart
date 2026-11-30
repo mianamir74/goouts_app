@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
+import '../services/welcome_offer_service.dart';
 
 class Slide4Screen extends StatelessWidget {
   const Slide4Screen({super.key});
 
+  // 30 Nov 2026: the amount, steps and places left come from the live offer
+  // (Admin Panel > Signups & Bonus Dashboard > Bonus waves), never hard coded.
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<WelcomeOffer>(
+      stream: WelcomeOfferService.stream(),
+      builder: (context, snap) {
+        final offer = snap.data ?? WelcomeOffer.fallback;
+        WelcomeOfferService.recordSeen(offer);
+        return _build(context, offer);
+      },
+    );
+  }
+
+  Widget _build(BuildContext context, WelcomeOffer offer) {
     final double h = MediaQuery.of(context).size.height;
 
     return Scaffold(
@@ -104,7 +118,9 @@ class Slide4Screen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Welcome Bonus Inside',
+                                  offer.live
+                                      ? '${offer.totalText} ${offer.label}'
+                                      : 'Welcome Bonus Inside',
                                   style: GoogleFonts.inter(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
@@ -148,7 +164,12 @@ class Slide4Screen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 28),
               child: Text(
-                'Sign up today and we drop a welcome cashback bonus straight into your GoOuts wallet. No conditions, no waiting. Just a little gift from us to kick things off.',
+                offer.live
+                    ? 'Sign up today and get a ${offer.totalText} welcome bonus in your GoOuts wallet, '
+                        'unlocked over your first ${offer.tiers.length} purchases of ${offer.minSpendText} or more '
+                        'at any GoOuts partner (${offer.stepsText}), within ${offer.expiryDays} days.'
+                        '${offer.placesText.isNotEmpty ? ' Only ${offer.placesText}.' : ''} T&Cs apply.'
+                    : 'Sign up today and get a welcome bonus in your GoOuts wallet, unlocked over your first purchases at GoOuts partners. T&Cs apply.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: 15,
