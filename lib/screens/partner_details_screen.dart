@@ -45,6 +45,21 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
   bool _socialBoostEnabled = false;
   String _partnerId = '';
 
+  // 1 Dec 2026: one page view for the venue's "App Views" in the Merchant
+  // Portal. The server counts each customer once per venue per day and never
+  // the venue's own owners (functions/partner_views.js). Fire and forget:
+  // a failed count must never affect the customer.
+  bool _viewLogged = false;
+  void _logViewOnce() {
+    if (_viewLogged || _partnerId.isEmpty) return;
+    if (FirebaseAuth.instance.currentUser == null) return;
+    _viewLogged = true;
+    FirebaseFunctions.instanceFor(region: 'europe-west1')
+        .httpsCallable('recordPartnerView')
+        .call({'partnerId': _partnerId})
+        .then((_) {}, onError: (_) {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -93,6 +108,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
     // Social Boost — sync to state fields so methods can access them
     _socialBoostEnabled = args?['socialBoostEnabled'] as bool? ?? false;
     _partnerId          = args?['id']?.toString() ?? '';
+    _logViewOnce();
 
     final amenities = _amenitiesFor(args);
     final bk = _bookingSource(args);
