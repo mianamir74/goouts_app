@@ -330,7 +330,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       //  adjusting. A menu price changing while somebody was choosing should
       //  produce "the price has changed", not a silent overcharge.
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createFoodOrder', kCallableOptions)
+          .httpsCallable('createFoodOrder', options: kCallableOptions)
           .call<Map<String, dynamic>>({
         'restaurantId': _cart.restaurantId,
         'items': _cart.items

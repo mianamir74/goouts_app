@@ -50,7 +50,7 @@ class ReferralService {
   Future<String?> _ensure() async {
     try {
       final res = await _fn
-          .httpsCallable('ensureInviteCode', kCallableOptions)
+          .httpsCallable('ensureInviteCode', options: kCallableOptions)
           .call<Map<String, dynamic>>(<String, dynamic>{});
       return res.data['code'] as String?;
     } catch (_) {
@@ -67,7 +67,7 @@ class ReferralService {
     if (code.isEmpty) return null;
     try {
       final res = await _fn
-          .httpsCallable('resolveInviteCode', kCallableOptions)
+          .httpsCallable('resolveInviteCode', options: kCallableOptions)
           .call<Map<String, dynamic>>({'code': code});
       if (res.data['found'] != true) return null;
       return res.data['referrerUid'] as String?;

@@ -19,7 +19,7 @@ void _trackPromo(String? campaignId, String event) {
   () async {
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('promoTrack', kCallableOptions)
+          .httpsCallable('promoTrack', options: kCallableOptions)
           .call({'campaignId': campaignId, 'event': event});
     } catch (e, st) {
       FirebaseCrashlytics.instance.recordError(

@@ -229,7 +229,7 @@ class _WalkInPayScreenState extends State<WalkInPayScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInPayment', kCallableOptions)
+          .httpsCallable('createWalkInPayment', options: kCallableOptions)
           .call({
         'partnerId': widget.partnerId,
         'billPence': p,
@@ -462,7 +462,7 @@ class _WalkInPassScreenState extends State<WalkInPassScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInPass', kCallableOptions)
+          .httpsCallable('createWalkInPass', options: kCallableOptions)
           .call({'useCashback': _useCashback});
       final d = Map<String, dynamic>.from(res.data as Map);
       _code = d['code'] as String?;

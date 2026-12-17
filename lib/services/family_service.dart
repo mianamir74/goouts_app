@@ -116,7 +116,7 @@ class FamilyService {
   Future<Map<String, dynamic>?> findUserByPhone(String phone) async {
     try {
       final res = await _fn
-          .httpsCallable('findFamilyCandidateByPhone', kCallableOptions)
+          .httpsCallable('findFamilyCandidateByPhone', options: kCallableOptions)
           .call<Map<String, dynamic>>({'phone': phone});
 
       final d = res.data;
@@ -160,7 +160,7 @@ class FamilyService {
     if (_uid == null) return 'You are not logged in.';
     try {
       final res = await _fn
-          .httpsCallable('sendFamilyLinkRequest', kCallableOptions)
+          .httpsCallable('sendFamilyLinkRequest', options: kCallableOptions)
           .call<Map<String, dynamic>>({'toUid': toUid});
 
       if (res.data['ok'] == true) return null;
@@ -237,7 +237,7 @@ class FamilyService {
     if (_uid == null) return 'Not logged in.';
     try {
       await _fn
-          .httpsCallable('acceptFamilyLinkRequest', kCallableOptions)
+          .httpsCallable('acceptFamilyLinkRequest', options: kCallableOptions)
           .call<Map<String, dynamic>>({'requestId': requestId});
       return null;
     } on FirebaseFunctionsException catch (e) {
@@ -271,7 +271,7 @@ class FamilyService {
     // longer write familyGroups or familyGroupId itself, so nobody can add
     // themselves to someone else's family.
     await _fn
-        .httpsCallable('leaveFamilyGroup', kCallableOptions)
+        .httpsCallable('leaveFamilyGroup', options: kCallableOptions)
         .call<Map<String, dynamic>>({});
   }
 
@@ -299,7 +299,7 @@ class FamilyService {
   /// the signature so the existing call site did not need changing.
   Future<void> activatePlusForGroup(String groupId) async {
     await _fn
-        .httpsCallable('activateFamilyPlus', kCallableOptions)
+        .httpsCallable('activateFamilyPlus', options: kCallableOptions)
         .call<Map<String, dynamic>>(<String, dynamic>{});
   }
 }

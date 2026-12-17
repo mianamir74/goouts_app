@@ -134,7 +134,7 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
     final ctx = nav.context;
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createBookingRequest', kCallableOptions)
+          .httpsCallable('createBookingRequest', options: kCallableOptions)
           .call(<String, dynamic>{
         'partnerId': widget.partnerId,
         'date': DateFormat('yyyy-MM-dd').format(_date),

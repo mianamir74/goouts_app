@@ -283,7 +283,7 @@ class UserService {
     }
     try {
       final res = await _fn
-          .httpsCallable('purchaseGoOutsPlus', kCallableOptions)
+          .httpsCallable('purchaseGoOutsPlus', options: kCallableOptions)
           .call<Map<String, dynamic>>(<String, dynamic>{});
 
       return {

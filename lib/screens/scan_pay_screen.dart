@@ -82,7 +82,7 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
   // so Pay answers at once. Fire and forget: a failure here changes nothing.
   void _warmUp() {
     FirebaseFunctions.instanceFor(region: 'europe-west1')
-        .httpsCallable('createWalkInClaim', kCallableOptions)
+        .httpsCallable('createWalkInClaim', options: kCallableOptions)
         .call(<String, dynamic>{'warmup': true})
         .then((_) {}, onError: (_) {});
   }
@@ -142,7 +142,7 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInClaim', kCallableOptions)
+          .httpsCallable('createWalkInClaim', options: kCallableOptions)
           .call({
         'partnerId': widget.partnerId,
         'billPence': _billP,
@@ -362,7 +362,7 @@ class _ScanPayResultScreenState extends State<ScanPayResultScreen> {
     });
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('cancelWalkInClaim', kCallableOptions)
+          .httpsCallable('cancelWalkInClaim', options: kCallableOptions)
           .call({'claimId': widget.claimId});
     } on FirebaseFunctionsException catch (e) {
       setState(() => _error = e.message ?? 'Could not cancel.');

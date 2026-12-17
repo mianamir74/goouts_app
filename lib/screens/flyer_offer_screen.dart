@@ -40,7 +40,7 @@ class _FlyerOfferScreenState extends State<FlyerOfferScreen> {
 
   Future<void> _load() async {
     try {
-      final r = await _fn.httpsCallable('flyerGetForCustomer', kCallableOptions).call({'flyerId': widget.flyerId});
+      final r = await _fn.httpsCallable('flyerGetForCustomer', options: kCallableOptions).call({'flyerId': widget.flyerId});
       final d = Map<String, dynamic>.from(r.data as Map);
       setState(() {
         _f = d;
@@ -93,7 +93,7 @@ class _FlyerOfferScreenState extends State<FlyerOfferScreen> {
     try {
       final pos = await _position();
       if (pos == null) return;
-      final r = await _fn.httpsCallable('flyerUsePass', kCallableOptions).call({
+      final r = await _fn.httpsCallable('flyerUsePass', options: kCallableOptions).call({
         'flyerId': widget.flyerId, 'lat': pos.latitude, 'lng': pos.longitude,
       });
       final d = Map<String, dynamic>.from(r.data as Map);

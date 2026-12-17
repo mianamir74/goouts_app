@@ -1030,7 +1030,7 @@ class _KycScreenState extends State<KycScreen> {
           // kyc/{uid}/ folder, so nobody can attach someone else's verified
           // documents to their application.
           await FirebaseFunctions.instanceFor(region: 'europe-west1')
-              .httpsCallable('markKycSubmitted', kCallableOptions)
+              .httpsCallable('markKycSubmitted', options: kCallableOptions)
               .call(<String, dynamic>{
             'idFrontUrl': idFrontUrl,
             'selfieUrl': selfieUrl,
@@ -1077,7 +1077,7 @@ class _KycScreenState extends State<KycScreen> {
 
       // ── 5. Call kycAutoDecision Cloud Function ────────────────────────────
       final callable = FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('kycAutoDecision', kCallableOptions);
+          .httpsCallable('kycAutoDecision', options: kCallableOptions);
 
       final response = await callable.call(<String, dynamic>{
         'selfieScores':        selfieScores,
@@ -1102,7 +1102,7 @@ class _KycScreenState extends State<KycScreen> {
         // markKycSubmitted is idempotent and will not walk an already
         // approved or rejected application backwards.
         await FirebaseFunctions.instanceFor(region: 'europe-west1')
-            .httpsCallable('markKycSubmitted', kCallableOptions)
+            .httpsCallable('markKycSubmitted', options: kCallableOptions)
             .call(<String, dynamic>{});
       } catch (e, st) {
       FirebaseCrashlytics.instance.recordError(
@@ -3326,7 +3326,7 @@ class _KycScreenState extends State<KycScreen> {
       final selfieUrl = await selfieRef.getDownloadURL();
 
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('markKycSubmitted', kCallableOptions)
+          .httpsCallable('markKycSubmitted', options: kCallableOptions)
           .call(<String, dynamic>{
         'idFrontUrl': idFrontUrl,
         'selfieUrl': selfieUrl,

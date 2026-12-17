@@ -341,7 +341,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
     setState(() => _cancelling = true);
     try {
       final fn = FirebaseFunctions.instanceFor(region: 'europe-west1');
-      final res = await fn.httpsCallable('cancelFoodOrder', kCallableOptions).call({
+      final res = await fn.httpsCallable('cancelFoodOrder', options: kCallableOptions).call({
         'orderId'      : _orderId,
         'reason'       : 'customer_request',
         'refundMethod' : refundMethod,
@@ -609,7 +609,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
       //  requestFoodAddition prices it against the same menu, by the same
       //  function, as the original basket. Only item ids and quantities go up.
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('requestFoodAddition', kCallableOptions)
+          .httpsCallable('requestFoodAddition', options: kCallableOptions)
           .call<Map<String, dynamic>>({
         'orderId': _orderId,
         'items': _pickerQty.entries
@@ -1215,7 +1215,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
     setState(() => _subResponding = true);
     try {
       final fn  = FirebaseFunctions.instanceFor(region: 'europe-west1');
-      final res = await fn.httpsCallable('respondToSubstitution', kCallableOptions).call({
+      final res = await fn.httpsCallable('respondToSubstitution', options: kCallableOptions).call({
         'orderId'      : _orderId,
         'response'     : response,
         'refundMethod' : refundMethod,

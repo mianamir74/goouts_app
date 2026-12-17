@@ -56,7 +56,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     setState(() => _busy.add(id));
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('cancelMyBooking', kCallableOptions)
+          .httpsCallable('cancelMyBooking', options: kCallableOptions)
           .call({'bookingId': id});
     } catch (_) {
       if (mounted) {

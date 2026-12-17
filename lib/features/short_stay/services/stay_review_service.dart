@@ -110,7 +110,7 @@ class StayReviewService {
     Map<String, int> categories = const <String, int>{},
   }) async {
     final HttpsCallableResult<Map<String, dynamic>> res = await _fn
-        .httpsCallable('submitStayReview', kCallableOptions)
+        .httpsCallable('submitStayReview', options: kCallableOptions)
         .call<Map<String, dynamic>>(<String, dynamic>{
       'bookingId': bookingId,
       'rating': rating,

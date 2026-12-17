@@ -365,7 +365,7 @@ class StayBookingService {
     required int infants,
   }) async {
     final res = await callWithRetry<Map<String, dynamic>>(
-      _fn.httpsCallable('getStayQuote', kCallableOptions),
+      _fn.httpsCallable('getStayQuote', options: kCallableOptions),
       {
         'listingId': listingId,
         'checkIn': _day(checkIn),
@@ -413,7 +413,7 @@ class StayBookingService {
     bool useWallet = true,
   }) async {
     final res = await _fn
-        .httpsCallable('createStayBooking', kCallableOptions)
+        .httpsCallable('createStayBooking', options: kCallableOptions)
         .call<Map<String, dynamic>>({
       'listingId': listingId,
       'checkIn': _day(checkIn),
@@ -454,7 +454,7 @@ class StayBookingService {
     if (cached != null && !refresh) return cached;
     try {
       final res = await callWithRetry<Map<String, dynamic>>(
-        _fn.httpsCallable('getStayCashbackRate', kCallableOptions),
+        _fn.httpsCallable('getStayCashbackRate', options: kCallableOptions),
         {},
       );
       final rate = StayCashbackRate.fromWire(res.data);
@@ -495,7 +495,7 @@ class StayBookingService {
   /// Read only, so screen 28 can show the consequence before the guest commits.
   Future<StayRefundQuote> quoteCancellation(String bookingId) async {
     final res = await _fn
-        .httpsCallable('quoteStayCancellation', kCallableOptions)
+        .httpsCallable('quoteStayCancellation', options: kCallableOptions)
         .call<Map<String, dynamic>>({'bookingId': bookingId});
     return StayRefundQuote.fromWire(res.data);
   }
@@ -510,7 +510,7 @@ class StayBookingService {
     required String reason,
   }) async {
     final res = await _fn
-        .httpsCallable('cancelStayBooking', kCallableOptions)
+        .httpsCallable('cancelStayBooking', options: kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       'reason': reason,
@@ -540,7 +540,7 @@ class StayBookingService {
     int? infants,
   }) async {
     final res = await _fn
-        .httpsCallable('quoteStayAmendment', kCallableOptions)
+        .httpsCallable('quoteStayAmendment', options: kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       if (checkIn != null) 'checkIn': _day(checkIn),
@@ -574,7 +574,7 @@ class StayBookingService {
     int? infants,
   }) async {
     final res = await _fn
-        .httpsCallable('amendStayBooking', kCallableOptions)
+        .httpsCallable('amendStayBooking', options: kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       if (checkIn != null) 'checkIn': _day(checkIn),

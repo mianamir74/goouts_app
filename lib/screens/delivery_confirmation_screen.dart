@@ -136,7 +136,7 @@ class _DeliveryConfirmationScreenState
       // always used. One transaction: rating and tip land together or not
       // at all. See rateFoodDelivery in food_orders.js.
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('rateFoodDelivery', kCallableOptions)
+          .httpsCallable('rateFoodDelivery', options: kCallableOptions)
           .call<Map<String, dynamic>>({
         'orderId': _orderId,
         'stars': _rating,

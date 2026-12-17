@@ -244,7 +244,7 @@ class StayClaimService {
     String note = '',
   }) async {
     try {
-      await _fns.httpsCallable('respondToStayClaim', kCallableOptions).call(<String, dynamic>{
+      await _fns.httpsCallable('respondToStayClaim', options: kCallableOptions).call(<String, dynamic>{
         'claimId': claimId,
         'response': accept ? 'accept' : 'dispute',
         'note': note,

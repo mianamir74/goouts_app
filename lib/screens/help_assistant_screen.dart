@@ -87,7 +87,7 @@ class _HelpAssistantScreenState extends State<HelpAssistantScreen> {
     });
     _toBottom();
     try {
-      final r = await _fn.httpsCallable('supportAsk', kCallableOptions).call({'question': text, 'app': widget.app});
+      final r = await _fn.httpsCallable('supportAsk', options: kCallableOptions).call({'question': text, 'app': widget.app});
       final d = Map<String, dynamic>.from(r.data as Map);
       final related = ((d['related'] as List?) ?? const [])
           .map((e) => e.toString())
@@ -116,7 +116,7 @@ class _HelpAssistantScreenState extends State<HelpAssistantScreen> {
           .map((m) => {'from': m.fromUser ? 'user' : 'assistant', 'text': m.text})
           .toList();
       final r = await _fn
-          .httpsCallable('supportHandoff', kCallableOptions)
+          .httpsCallable('supportHandoff', options: kCallableOptions)
           .call({'app': widget.app, 'transcript': transcript});
       final d = Map<String, dynamic>.from(r.data as Map);
       if (!mounted) return;

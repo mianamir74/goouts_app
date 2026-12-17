@@ -60,7 +60,7 @@ class _AskGoOutsScreenState extends State<AskGoOutsScreen> {
 
     try {
       final result = await _fn
-          .httpsCallable('askWalletAi', kCallableOptions)
+          .httpsCallable('askWalletAi', options: kCallableOptions)
           .call({'question': question});
       final reply = (result.data is Map)
           ? (result.data['reply'] as String? ?? '')
