@@ -42,6 +42,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// What the document says, when it could be read and verified.
 @immutable
@@ -261,7 +262,12 @@ class MrzReader {
     } finally {
       try {
         await recognizer?.close();
-      } catch (_) {}
+      } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'mrz_reader: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     }
   }
 

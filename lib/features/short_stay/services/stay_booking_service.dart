@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../../../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/money.dart';
 import '../models/stay_booking.dart';
@@ -363,14 +364,15 @@ class StayBookingService {
     required int children,
     required int infants,
   }) async {
-    final res = await _fn
-        .httpsCallable('getStayQuote')
-        .call<Map<String, dynamic>>({
-      'listingId': listingId,
-      'checkIn': _day(checkIn),
-      'checkOut': _day(checkOut),
-      'guests': {'adults': adults, 'children': children, 'infants': infants},
-    });
+    final res = await callWithRetry<Map<String, dynamic>>(
+      _fn.httpsCallable('getStayQuote', kCallableOptions),
+      {
+        'listingId': listingId,
+        'checkIn': _day(checkIn),
+        'checkOut': _day(checkOut),
+        'guests': {'adults': adults, 'children': children, 'infants': infants},
+      },
+    );
     return StayQuote.fromWire(res.data);
   }
 
@@ -411,7 +413,7 @@ class StayBookingService {
     bool useWallet = true,
   }) async {
     final res = await _fn
-        .httpsCallable('createStayBooking')
+        .httpsCallable('createStayBooking', kCallableOptions)
         .call<Map<String, dynamic>>({
       'listingId': listingId,
       'checkIn': _day(checkIn),
@@ -451,9 +453,10 @@ class StayBookingService {
     final StayCashbackRate? cached = _rateCache;
     if (cached != null && !refresh) return cached;
     try {
-      final res = await _fn
-          .httpsCallable('getStayCashbackRate')
-          .call<Map<String, dynamic>>({});
+      final res = await callWithRetry<Map<String, dynamic>>(
+        _fn.httpsCallable('getStayCashbackRate', kCallableOptions),
+        {},
+      );
       final rate = StayCashbackRate.fromWire(res.data);
       _rateCache = rate;
       return rate;
@@ -492,7 +495,7 @@ class StayBookingService {
   /// Read only, so screen 28 can show the consequence before the guest commits.
   Future<StayRefundQuote> quoteCancellation(String bookingId) async {
     final res = await _fn
-        .httpsCallable('quoteStayCancellation')
+        .httpsCallable('quoteStayCancellation', kCallableOptions)
         .call<Map<String, dynamic>>({'bookingId': bookingId});
     return StayRefundQuote.fromWire(res.data);
   }
@@ -507,7 +510,7 @@ class StayBookingService {
     required String reason,
   }) async {
     final res = await _fn
-        .httpsCallable('cancelStayBooking')
+        .httpsCallable('cancelStayBooking', kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       'reason': reason,
@@ -537,7 +540,7 @@ class StayBookingService {
     int? infants,
   }) async {
     final res = await _fn
-        .httpsCallable('quoteStayAmendment')
+        .httpsCallable('quoteStayAmendment', kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       if (checkIn != null) 'checkIn': _day(checkIn),
@@ -571,7 +574,7 @@ class StayBookingService {
     int? infants,
   }) async {
     final res = await _fn
-        .httpsCallable('amendStayBooking')
+        .httpsCallable('amendStayBooking', kCallableOptions)
         .call<Map<String, dynamic>>({
       'bookingId': bookingId,
       if (checkIn != null) 'checkIn': _day(checkIn),

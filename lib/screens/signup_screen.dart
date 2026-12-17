@@ -9,6 +9,7 @@ import '../widgets/pre_auth_support_sheet.dart';
 import '../widgets/goouts_sheet.dart';
 import '../widgets/goouts_loading_overlay.dart';
 import 'login_screen.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Website sign-ups switch. true = new accounts can only be created in the
 /// phone app; the website shows a Sign in button instead. 8 October 2026.
@@ -45,7 +46,12 @@ class _SignupScreenState extends State<SignupScreen> {
       if (content != null && content.trim().isNotEmpty && mounted) {
         setState(() => _termsFromDb = content);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'signup_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   @override

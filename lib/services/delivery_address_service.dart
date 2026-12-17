@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Holds the user's active delivery address for food ordering.
 /// Persists across app restarts via SharedPreferences.
@@ -30,7 +31,12 @@ class DeliveryAddressService extends ChangeNotifier {
       try {
         _current = DeliveryAddress.fromJson(jsonDecode(json) as Map<String, dynamic>);
         notifyListeners();
-      } catch (_) {}
+      } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'delivery_address_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     }
   }
 

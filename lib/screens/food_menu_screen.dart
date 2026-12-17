@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../features/short_stay/widgets/desktop_top_nav.dart';
 import '../services/cart_service.dart';
 import '../widgets/food_bottom_nav.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  FoodMenuScreen  —  restaurant menu browsing (Task #72)
@@ -196,7 +197,12 @@ class _FoodMenuScreenState extends State<FoodMenuScreen> {
           curve: Curves.easeOut,
         );
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'food_menu_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     // Scroll to section
     if (index < _sectionKeys.length) {
       final key = _sectionKeys[index];

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class MessageService {
   final _db = FirebaseFirestore.instance;
@@ -40,7 +41,12 @@ class MessageService {
         },
         SetOptions(merge: true),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'message_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   /// Mark ALL messages as read in one batch
@@ -71,7 +77,12 @@ class MessageService {
         );
       }
       await batch.commit();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'message_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   /// Seed sample messages into users/{uid}/messages if the inbox is empty.
@@ -106,7 +117,12 @@ class MessageService {
         batch.set(inbox.doc(), m);
       }
       await batch.commit();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'message_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   /// Live stream of unread message count from users/{uid}/messages.

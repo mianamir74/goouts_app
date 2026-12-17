@@ -3,6 +3,7 @@
 // a "Talk to a person" button that files a support ticket with the chat.
 
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:flutter/material.dart';
 
 class HelpAssistantScreen extends StatefulWidget {
@@ -86,7 +87,7 @@ class _HelpAssistantScreenState extends State<HelpAssistantScreen> {
     });
     _toBottom();
     try {
-      final r = await _fn.httpsCallable('supportAsk').call({'question': text, 'app': widget.app});
+      final r = await _fn.httpsCallable('supportAsk', kCallableOptions).call({'question': text, 'app': widget.app});
       final d = Map<String, dynamic>.from(r.data as Map);
       final related = ((d['related'] as List?) ?? const [])
           .map((e) => e.toString())
@@ -115,7 +116,7 @@ class _HelpAssistantScreenState extends State<HelpAssistantScreen> {
           .map((m) => {'from': m.fromUser ? 'user' : 'assistant', 'text': m.text})
           .toList();
       final r = await _fn
-          .httpsCallable('supportHandoff')
+          .httpsCallable('supportHandoff', kCallableOptions)
           .call({'app': widget.app, 'transcript': transcript});
       final d = Map<String, dynamic>.from(r.data as Map);
       if (!mounted) return;

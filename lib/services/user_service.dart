@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/pin_hasher.dart';
 import 'welcome_offer_service.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 // referral_service import removed 3 August 2026: the only use was
 // ReferralService.generateInviteCode() at registration, which allocated an
 // invite code with no uniqueness check. Codes now come from ensureInviteCode.
@@ -71,7 +73,12 @@ class UserService {
       if (existing.exists) {
         existingPhotoUrl = existing.data()?['photoUrl'] as String?;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'user_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
 
     // The welcome offer this phone showed before sign up (30 Nov 2026). The
     // server honours it for 30 minutes, see welcome_offer_service.dart.
@@ -276,7 +283,7 @@ class UserService {
     }
     try {
       final res = await _fn
-          .httpsCallable('purchaseGoOutsPlus')
+          .httpsCallable('purchaseGoOutsPlus', kCallableOptions)
           .call<Map<String, dynamic>>(<String, dynamic>{});
 
       return {

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../../../utils/network_utils.dart';
 import '../models/stay_listing.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -285,8 +286,8 @@ class StayAvailabilityService {
     String day(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
         '${d.month.toString().padLeft(2, '0')}-'
         '${d.day.toString().padLeft(2, '0')}';
-    final callable = _functions.httpsCallable('listBlockedNights');
-    final res = await callable.call<Map<String, dynamic>>({
+    final callable = _functions.httpsCallable('listBlockedNights', kCallableOptions);
+    final res = await callWithRetry<Map<String, dynamic>>(callable, {
       'listingId': listingId,
       'from': day(from),
       'to': day(to),

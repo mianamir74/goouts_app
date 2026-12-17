@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'user_service.dart';
 import 'partner_seed_service.dart';
 import '../utils/kyc_status.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Fetches user-specific Firestore data based on support topic
 /// so the app can show a self-service resolution before creating a ticket.
@@ -222,7 +223,12 @@ class SelfServiceService {
             'positive': data['positive'] ?? false,
           };
         }).toList();
-      } catch (_) {}
+      } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'self_service_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     }
 
     return {

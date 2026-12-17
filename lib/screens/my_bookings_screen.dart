@@ -2,6 +2,7 @@
 // them). Added 10 November 2026.
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,7 +56,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     setState(() => _busy.add(id));
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('cancelMyBooking')
+          .httpsCallable('cancelMyBooking', kCallableOptions)
           .call({'bookingId': id});
     } catch (_) {
       if (mounted) {

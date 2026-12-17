@@ -2,6 +2,7 @@
 // venue accepts or declines and the customer gets a notification.
 // Added 10 November 2026.
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -133,7 +134,7 @@ class _BookingRequestSheetState extends State<BookingRequestSheet> {
     final ctx = nav.context;
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createBookingRequest')
+          .httpsCallable('createBookingRequest', kCallableOptions)
           .call(<String, dynamic>{
         'partnerId': widget.partnerId,
         'date': DateFormat('yyyy-MM-dd').format(_date),

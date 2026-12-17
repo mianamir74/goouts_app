@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -29,6 +30,7 @@ import '../widgets/goouts_sheet.dart';
 import '../utils/dob_input_formatter.dart';
 import '../services/mrz_reader.dart';
 import '../utils/kyc_status.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});
@@ -223,13 +225,23 @@ class _KycScreenState extends State<KycScreen> {
           // Never started, or a word nothing recognises. Show the form.
           break;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'kyc_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   Future<void> _initCameras() async {
     try {
       _cameras = await availableCameras();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'kyc_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   Future<void> _startCamera({required bool front}) async {
@@ -1018,7 +1030,7 @@ class _KycScreenState extends State<KycScreen> {
           // kyc/{uid}/ folder, so nobody can attach someone else's verified
           // documents to their application.
           await FirebaseFunctions.instanceFor(region: 'europe-west1')
-              .httpsCallable('markKycSubmitted')
+              .httpsCallable('markKycSubmitted', kCallableOptions)
               .call(<String, dynamic>{
             'idFrontUrl': idFrontUrl,
             'selfieUrl': selfieUrl,
@@ -1065,7 +1077,7 @@ class _KycScreenState extends State<KycScreen> {
 
       // ── 5. Call kycAutoDecision Cloud Function ────────────────────────────
       final callable = FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('kycAutoDecision');
+          .httpsCallable('kycAutoDecision', kCallableOptions);
 
       final response = await callable.call(<String, dynamic>{
         'selfieScores':        selfieScores,
@@ -1090,9 +1102,14 @@ class _KycScreenState extends State<KycScreen> {
         // markKycSubmitted is idempotent and will not walk an already
         // approved or rejected application backwards.
         await FirebaseFunctions.instanceFor(region: 'europe-west1')
-            .httpsCallable('markKycSubmitted')
+            .httpsCallable('markKycSubmitted', kCallableOptions)
             .call(<String, dynamic>{});
-      } catch (_) {}
+      } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'kyc_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
       if (mounted) {
         setState(() {
           _kycDecisionTier = 'AMBER';
@@ -3309,7 +3326,7 @@ class _KycScreenState extends State<KycScreen> {
       final selfieUrl = await selfieRef.getDownloadURL();
 
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('markKycSubmitted')
+          .httpsCallable('markKycSubmitted', kCallableOptions)
           .call(<String, dynamic>{
         'idFrontUrl': idFrontUrl,
         'selfieUrl': selfieUrl,

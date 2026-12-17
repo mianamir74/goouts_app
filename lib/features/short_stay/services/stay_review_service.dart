@@ -17,6 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../../../utils/network_utils.dart';
 
 /// What the server did with a submission.
 class StayReviewOutcome {
@@ -109,7 +110,7 @@ class StayReviewService {
     Map<String, int> categories = const <String, int>{},
   }) async {
     final HttpsCallableResult<Map<String, dynamic>> res = await _fn
-        .httpsCallable('submitStayReview')
+        .httpsCallable('submitStayReview', kCallableOptions)
         .call<Map<String, dynamic>>(<String, dynamic>{
       'bookingId': bookingId,
       'rating': rating,

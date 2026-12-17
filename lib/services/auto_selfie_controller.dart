@@ -58,6 +58,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import 'camera_frame_converter.dart';
 import 'face_check_service.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 enum AutoSelfieState { idle, scanning, holdStill, capturing, captured }
 
@@ -321,7 +322,12 @@ class AutoSelfieController {
     _streaming = false;
     try {
       await controller.stopImageStream();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'auto_selfie_controller: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   Future<void> dispose() async {

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import '../features/short_stay/services/stay_recently_viewed.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -94,7 +95,12 @@ class AuthService {
   Future<void> signOut() async {
     try {
       await StayRecentlyViewed.instance.clear();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'auth_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     await _auth.signOut();
   }
 

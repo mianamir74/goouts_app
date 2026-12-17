@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Seeds the Firestore `partners` collection with complete partner profiles.
 /// This is the template structure for real-time partner onboarding via admin panel.
@@ -661,7 +662,12 @@ class PartnerSeedService {
         'seededAt': FieldValue.serverTimestamp(),
         'count': _demoPartners.length,
       });
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'partner_seed_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   /// Seeds all demo partners to Firestore `merchants` collection.

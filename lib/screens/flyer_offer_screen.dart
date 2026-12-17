@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,7 +40,7 @@ class _FlyerOfferScreenState extends State<FlyerOfferScreen> {
 
   Future<void> _load() async {
     try {
-      final r = await _fn.httpsCallable('flyerGetForCustomer').call({'flyerId': widget.flyerId});
+      final r = await _fn.httpsCallable('flyerGetForCustomer', kCallableOptions).call({'flyerId': widget.flyerId});
       final d = Map<String, dynamic>.from(r.data as Map);
       setState(() {
         _f = d;
@@ -92,7 +93,7 @@ class _FlyerOfferScreenState extends State<FlyerOfferScreen> {
     try {
       final pos = await _position();
       if (pos == null) return;
-      final r = await _fn.httpsCallable('flyerUsePass').call({
+      final r = await _fn.httpsCallable('flyerUsePass', kCallableOptions).call({
         'flyerId': widget.flyerId, 'lat': pos.latitude, 'lng': pos.longitude,
       });
       final d = Map<String, dynamic>.from(r.data as Map);

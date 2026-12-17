@@ -14,6 +14,7 @@ import '../utils/pin_hasher.dart';
 import '../utils/kyc_status.dart';
 import '../widgets/goouts_sheet.dart';
 import 'my_bookings_screen.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -201,7 +202,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             .get();
         if (mounted) setState(() => _visitCount = snap.count ?? 0);
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'profile_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   String _monthName(int month) {

@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 /// Wraps any screen and shows a full-screen promo overlay when an active
 /// promo campaign exists for the current user.
@@ -17,9 +19,14 @@ void _trackPromo(String? campaignId, String event) {
   () async {
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('promoTrack')
+          .httpsCallable('promoTrack', kCallableOptions)
           .call({'campaignId': campaignId, 'event': event});
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'promo_overlay: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }();
 }
 
@@ -240,7 +247,12 @@ class _PromoOverlayState extends State<_PromoOverlay> with SingleTickerProviderS
     if (uri == null) return;
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'promo_overlay: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   void _dismiss() {

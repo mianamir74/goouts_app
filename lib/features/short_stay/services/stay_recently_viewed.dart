@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  "Recently viewed", made real.
@@ -88,6 +89,11 @@ class StayRecentlyViewed {
     try {
       final SharedPreferences p = await SharedPreferences.getInstance();
       await p.remove(_key);
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'stay_recently_viewed: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 }

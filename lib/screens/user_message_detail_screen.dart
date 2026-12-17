@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
 import 'support_ticket_chat_screen.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class UserMessageDetailScreen extends StatefulWidget {
   final String messageId;
@@ -69,7 +70,12 @@ class _UserMessageDetailScreenState extends State<UserMessageDetailScreen> {
         },
         SetOptions(merge: true),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'user_message_detail_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   @override

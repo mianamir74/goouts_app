@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../features/short_stay/widgets/desktop_top_nav.dart';
 import '../services/cart_service.dart';
 import '../services/delivery_address_service.dart';
@@ -113,7 +115,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         await Future.delayed(const Duration(milliseconds: 400));
         if (mounted) _showBoostPopup();
       }
-    } catch (_) {}
+    } catch (e, st) {
+      // 15 Dec 2026 — was a bare empty catch. A Social Boost code lookup
+      // failing here (e.g. a rules rejection) used to vanish with no trace;
+      // it's not fatal to checkout, so we log it and move on rather than
+      // surfacing it to the user.
+      FirebaseCrashlytics.instance.recordError(
+        e, st,
+        reason: 'checkout: social boost code lookup failed',
+        fatal: false,
+      );
+    }
   }
 
   // ── Social Boost popup ─────────────────────────────────────────────────────
@@ -318,7 +330,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       //  adjusting. A menu price changing while somebody was choosing should
       //  produce "the price has changed", not a silent overcharge.
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createFoodOrder')
+          .httpsCallable('createFoodOrder', kCallableOptions)
           .call<Map<String, dynamic>>({
         'restaurantId': _cart.restaurantId,
         'items': _cart.items
@@ -1027,7 +1039,16 @@ class _AddressPickerSheetState extends State<_AddressPickerSheet> {
     try {
       final saved = await widget.addressService.getSavedAddresses();
       if (mounted) setState(() => _saved = saved);
-    } catch (_) {}
+    } catch (e, st) {
+      // 15 Dec 2026 — was a bare empty catch. If saved-address loading
+      // fails, the user just sees an empty list with nothing telling us
+      // why; log it so it's visible in Crashlytics instead of vanishing.
+      FirebaseCrashlytics.instance.recordError(
+        e, st,
+        reason: 'checkout: failed to load saved addresses',
+        fatal: false,
+      );
+    }
   }
 
   @override

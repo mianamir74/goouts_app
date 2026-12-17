@@ -5,6 +5,8 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
+import 'network_retry.dart';
+
 /// GoOuts Address Lookup Service
 ///
 /// Two strategies, one token:
@@ -129,8 +131,10 @@ class AddressLookupService {
         },
       );
 
-      final http.Response res =
-          await http.get(uri).timeout(const Duration(seconds: 10));
+      final http.Response res = await withRetry(
+        () => http.get(uri).timeout(const Duration(seconds: 10)),
+        name: 'AddressLookup.validatePostcode',
+      );
 
       developer.log(
         'Mapbox v5 postcode ${res.statusCode} for $normalised',
@@ -253,7 +257,10 @@ class AddressLookupService {
           'access_token': _mapboxToken,
         },
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      final res = await withRetry(
+        () => http.get(uri).timeout(const Duration(seconds: 8)),
+        name: 'AddressLookup.suggest',
+      );
       if (res.statusCode < 200 || res.statusCode >= 300) return [];
 
       final decoded = jsonDecode(res.body) as Map<String, dynamic>;
@@ -305,7 +312,10 @@ class AddressLookupService {
           'access_token': _mapboxToken,
         },
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      final res = await withRetry(
+        () => http.get(uri).timeout(const Duration(seconds: 8)),
+        name: 'AddressLookup.retrieve',
+      );
       if (res.statusCode < 200 || res.statusCode >= 300) return null;
 
       final decoded = jsonDecode(res.body) as Map<String, dynamic>;
@@ -390,8 +400,10 @@ class AddressLookupService {
         },
       );
 
-      final http.Response res =
-          await http.get(uri).timeout(const Duration(seconds: 10));
+      final http.Response res = await withRetry(
+        () => http.get(uri).timeout(const Duration(seconds: 10)),
+        name: 'AddressLookup.reverseGeocode',
+      );
       if (res.statusCode < 200 || res.statusCode >= 300) return null;
 
       final Map<String, dynamic> decoded =

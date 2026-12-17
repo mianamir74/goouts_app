@@ -17,6 +17,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,7 +82,7 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
   // so Pay answers at once. Fire and forget: a failure here changes nothing.
   void _warmUp() {
     FirebaseFunctions.instanceFor(region: 'europe-west1')
-        .httpsCallable('createWalkInClaim')
+        .httpsCallable('createWalkInClaim', kCallableOptions)
         .call(<String, dynamic>{'warmup': true})
         .then((_) {}, onError: (_) {});
   }
@@ -141,7 +142,7 @@ class _ScanPayScreenState extends State<ScanPayScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInClaim')
+          .httpsCallable('createWalkInClaim', kCallableOptions)
           .call({
         'partnerId': widget.partnerId,
         'billPence': _billP,
@@ -361,7 +362,7 @@ class _ScanPayResultScreenState extends State<ScanPayResultScreen> {
     });
     try {
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('cancelWalkInClaim')
+          .httpsCallable('cancelWalkInClaim', kCallableOptions)
           .call({'claimId': widget.claimId});
     } on FirebaseFunctionsException catch (e) {
       setState(() => _error = e.message ?? 'Could not cancel.');

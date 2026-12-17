@@ -7,12 +7,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/goouts_services.dart';
 import '../services/user_service.dart';
 import '../services/message_service.dart';
 import '../services/user_fcm_service.dart';
 import '../widgets/promo_overlay.dart';
 import '../widgets/goouts_sheet.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'ask_goouts_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -41,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadUserName();
     _markOnboardingComplete();
+    _checkAskGoOutsNudge();
     // Ask for notification permission on first launch (shows branded dialog first)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -52,7 +56,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _markOnboardingComplete() async {
     try {
       await UserService().updateUser({'onboardingComplete': true});
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'home_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   Future<void> _loadUserName() async {
@@ -295,8 +304,64 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
         ),
+        floatingActionButton: _buildAskGoOutsButton(),
         bottomNavigationBar: _buildBottomNav(),
       ),
+    );
+  }
+
+  bool _showAskGoOutsNudge = false;
+
+  Future<void> _checkAskGoOutsNudge() async {
+    final prefs = await SharedPreferences.getInstance();
+    final seen = prefs.getBool('ask_goouts_nudge_seen') ?? false;
+    if (!seen && mounted) {
+      setState(() => _showAskGoOutsNudge = true);
+      Future.delayed(const Duration(seconds: 4), () {
+        if (mounted) setState(() => _showAskGoOutsNudge = false);
+      });
+    }
+  }
+
+  Future<void> _dismissAskGoOutsNudge() async {
+    if (!_showAskGoOutsNudge) return;
+    setState(() => _showAskGoOutsNudge = false);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('ask_goouts_nudge_seen', true);
+  }
+
+  Widget _buildAskGoOutsButton() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (_showAskGoOutsNudge)
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D1B3E),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              'Ask me anything\nabout your cashback',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                  fontSize: 11, color: Colors.white, height: 1.3),
+            ),
+          ),
+        FloatingActionButton(
+          heroTag: 'ask_goouts_fab',
+          backgroundColor: const Color(0xFFFEA32E),
+          onPressed: () {
+            _dismissAskGoOutsNudge();
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AskGoOutsScreen()),
+            );
+          },
+          child: const Icon(Icons.chat_bubble_rounded, color: Color(0xFF4A2C06)),
+        ),
+      ],
     );
   }
 

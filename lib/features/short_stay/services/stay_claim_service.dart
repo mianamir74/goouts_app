@@ -34,6 +34,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../../../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 const String kStayClaimsCollection = 'stay_claims';
@@ -243,7 +244,7 @@ class StayClaimService {
     String note = '',
   }) async {
     try {
-      await _fns.httpsCallable('respondToStayClaim').call(<String, dynamic>{
+      await _fns.httpsCallable('respondToStayClaim', kCallableOptions).call(<String, dynamic>{
         'claimId': claimId,
         'response': accept ? 'accept' : 'dispute',
         'note': note,

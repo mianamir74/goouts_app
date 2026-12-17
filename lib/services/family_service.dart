@@ -17,6 +17,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class FamilyService {
@@ -115,7 +116,7 @@ class FamilyService {
   Future<Map<String, dynamic>?> findUserByPhone(String phone) async {
     try {
       final res = await _fn
-          .httpsCallable('findFamilyCandidateByPhone')
+          .httpsCallable('findFamilyCandidateByPhone', kCallableOptions)
           .call<Map<String, dynamic>>({'phone': phone});
 
       final d = res.data;
@@ -159,7 +160,7 @@ class FamilyService {
     if (_uid == null) return 'You are not logged in.';
     try {
       final res = await _fn
-          .httpsCallable('sendFamilyLinkRequest')
+          .httpsCallable('sendFamilyLinkRequest', kCallableOptions)
           .call<Map<String, dynamic>>({'toUid': toUid});
 
       if (res.data['ok'] == true) return null;
@@ -236,7 +237,7 @@ class FamilyService {
     if (_uid == null) return 'Not logged in.';
     try {
       await _fn
-          .httpsCallable('acceptFamilyLinkRequest')
+          .httpsCallable('acceptFamilyLinkRequest', kCallableOptions)
           .call<Map<String, dynamic>>({'requestId': requestId});
       return null;
     } on FirebaseFunctionsException catch (e) {
@@ -270,7 +271,7 @@ class FamilyService {
     // longer write familyGroups or familyGroupId itself, so nobody can add
     // themselves to someone else's family.
     await _fn
-        .httpsCallable('leaveFamilyGroup')
+        .httpsCallable('leaveFamilyGroup', kCallableOptions)
         .call<Map<String, dynamic>>({});
   }
 
@@ -298,7 +299,7 @@ class FamilyService {
   /// the signature so the existing call site did not need changing.
   Future<void> activatePlusForGroup(String groupId) async {
     await _fn
-        .httpsCallable('activateFamilyPlus')
+        .httpsCallable('activateFamilyPlus', kCallableOptions)
         .call<Map<String, dynamic>>(<String, dynamic>{});
   }
 }

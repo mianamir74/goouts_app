@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -17,6 +18,7 @@ import '../widgets/auto_fit_hero_image.dart';
 import '../widgets/partner_amenities.dart';
 import '../widgets/booking_request_sheet.dart';
 import 'walk_in_pay_screen.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 enum _VerifyState { loading, passed, failed, waiting }
 
@@ -55,7 +57,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
     if (FirebaseAuth.instance.currentUser == null) return;
     _viewLogged = true;
     FirebaseFunctions.instanceFor(region: 'europe-west1')
-        .httpsCallable('recordPartnerView')
+        .httpsCallable('recordPartnerView', kCallableOptions)
         .call({'partnerId': _partnerId})
         .then((_) {}, onError: (_) {});
   }
@@ -2035,7 +2037,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
       final userData = await UserService().getCurrentUser();
       walletBalance   = (userData?['walletBalance']   as num?)?.toDouble() ?? 0.0;
       cashbackBalance = (userData?['cashbackBalance'] as num?)?.toDouble() ?? 0.0;
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'partner_details_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
 
     if (!context.mounted) return;
 
@@ -2528,7 +2535,12 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
         cashbackEarned: cashbackAmount,
         groupId: transactionId,
       );
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'partner_details_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
 
     if (!context.mounted) return;
     Navigator.pop(context);
@@ -2989,7 +3001,7 @@ class _PartnerDetailsScreenState extends State<PartnerDetailsScreen> {
     Map<String, dynamic>? quote;
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('quoteSocialBoost')
+          .httpsCallable('quoteSocialBoost', kCallableOptions)
           .call<dynamic>(<String, dynamic>{
         'partnerId': partnerId,
         'transactionId': transactionId,
@@ -3371,7 +3383,12 @@ class _SocialBoostSheetState extends State<_SocialBoostSheet> {
       if (h != null && h.isNotEmpty && mounted && _handleCtrl.text.isEmpty) {
         _handleCtrl.text = h;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'partner_details_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   @override
@@ -3401,7 +3418,7 @@ class _SocialBoostSheetState extends State<_SocialBoostSheet> {
     setState(() { _state = 'submitting'; _error = null; });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('claimSocialBoost')
+          .httpsCallable('claimSocialBoost', kCallableOptions)
           .call<dynamic>(<String, dynamic>{
         'partnerId': widget.partnerId,
         'transactionId': widget.transactionId,
@@ -3749,7 +3766,12 @@ class _SocialBoostSheetState extends State<_SocialBoostSheet> {
             final uri = Uri.parse('https://www.instagram.com/');
             try {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
-            } catch (_) {}
+            } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'partner_details_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
           }),
           const SizedBox(height: 8),
           TextButton(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/food_complaint_sheet.dart';
 
@@ -135,7 +136,7 @@ class _DeliveryConfirmationScreenState
       // always used. One transaction: rating and tip land together or not
       // at all. See rateFoodDelivery in food_orders.js.
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('rateFoodDelivery')
+          .httpsCallable('rateFoodDelivery', kCallableOptions)
           .call<Map<String, dynamic>>({
         'orderId': _orderId,
         'stars': _rating,

@@ -17,6 +17,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -228,7 +229,7 @@ class _WalkInPayScreenState extends State<WalkInPayScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInPayment')
+          .httpsCallable('createWalkInPayment', kCallableOptions)
           .call({
         'partnerId': widget.partnerId,
         'billPence': p,
@@ -461,7 +462,7 @@ class _WalkInPassScreenState extends State<WalkInPassScreen> {
     });
     try {
       final res = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('createWalkInPass')
+          .httpsCallable('createWalkInPass', kCallableOptions)
           .call({'useCashback': _useCashback});
       final d = Map<String, dynamic>.from(res.data as Map);
       _code = d['code'] as String?;

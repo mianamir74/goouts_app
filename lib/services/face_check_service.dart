@@ -67,6 +67,7 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class FaceCheckResult {
   const FaceCheckResult({
@@ -227,7 +228,12 @@ class FaceCheckService {
       // is a memory leak on the platform that can least afford it.
       try {
         await detector?.close();
-      } catch (_) {}
+      } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'face_check_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     }
   }
 
@@ -549,7 +555,12 @@ class LiveFaceDetector {
     _disposed = true;
     try {
       await _detector?.close();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'face_check_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     _detector = null;
   }
 }

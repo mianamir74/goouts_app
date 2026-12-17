@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../models/stay_enums.dart';
 import '../models/stay_evidence.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Capture, compress, upload, record.
@@ -117,7 +118,12 @@ class StayEvidenceService {
       if (temp != null && temp.path != photo.path) {
         try {
           await temp.delete();
-        } catch (_) {}
+        } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'stay_evidence_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
       }
     }
   }

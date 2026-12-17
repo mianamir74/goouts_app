@@ -16,6 +16,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class WelcomeOffer {
   final String waveId;
@@ -121,7 +122,12 @@ class WelcomeOfferService {
       if (p.getString(_kWave) == o.waveId) return;
       await p.setString(_kWave, o.waveId);
       await p.setInt(_kAt, DateTime.now().millisecondsSinceEpoch);
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'welcome_offer_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   /// Sent with registration as `welcomeOfferSeen`. The server checks the time

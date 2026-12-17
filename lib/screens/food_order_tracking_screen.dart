@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../widgets/live_tracking_map.dart';
 import '../widgets/goouts_sheet.dart';
 import '../widgets/food_bottom_nav.dart';
 import '../widgets/delivery_time_picker.dart' show deliveryTimeLabel;
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class FoodOrderTrackingScreen extends StatefulWidget {
   const FoodOrderTrackingScreen({super.key});
@@ -339,7 +341,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
     setState(() => _cancelling = true);
     try {
       final fn = FirebaseFunctions.instanceFor(region: 'europe-west1');
-      final res = await fn.httpsCallable('cancelFoodOrder').call({
+      final res = await fn.httpsCallable('cancelFoodOrder', kCallableOptions).call({
         'orderId'      : _orderId,
         'reason'       : 'customer_request',
         'refundMethod' : refundMethod,
@@ -524,7 +526,12 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
           .where((i) => i.name.isNotEmpty)
           .toList();
       _suggestedItems = _computeSuggestions();
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'food_order_tracking_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
     if (mounted) setState(() => _menuLoading = false);
   }
 
@@ -602,7 +609,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
       //  requestFoodAddition prices it against the same menu, by the same
       //  function, as the original basket. Only item ids and quantities go up.
       await FirebaseFunctions.instanceFor(region: 'europe-west1')
-          .httpsCallable('requestFoodAddition')
+          .httpsCallable('requestFoodAddition', kCallableOptions)
           .call<Map<String, dynamic>>({
         'orderId': _orderId,
         'items': _pickerQty.entries
@@ -1208,7 +1215,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
     setState(() => _subResponding = true);
     try {
       final fn  = FirebaseFunctions.instanceFor(region: 'europe-west1');
-      final res = await fn.httpsCallable('respondToSubstitution').call({
+      final res = await fn.httpsCallable('respondToSubstitution', kCallableOptions).call({
         'orderId'      : _orderId,
         'response'     : response,
         'refundMethod' : refundMethod,

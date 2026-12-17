@@ -10,6 +10,7 @@ import '../services/address_lookup_service.dart';
 import '../services/referral_service.dart';
 import '../widgets/goouts_sheet.dart';
 import '../utils/dob_input_formatter.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class CreateProfileExpandedScreen extends StatefulWidget {
   const CreateProfileExpandedScreen({super.key});
@@ -115,7 +116,12 @@ class _CreateProfileExpandedScreenState
           if (privacy != null && privacy.trim().isNotEmpty) _privacyFromDb = privacy;
         });
       }
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'create_profile_expanded_screen: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   @override

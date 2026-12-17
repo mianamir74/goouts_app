@@ -11,6 +11,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import '../utils/network_utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class ReferralService {
@@ -49,7 +50,7 @@ class ReferralService {
   Future<String?> _ensure() async {
     try {
       final res = await _fn
-          .httpsCallable('ensureInviteCode')
+          .httpsCallable('ensureInviteCode', kCallableOptions)
           .call<Map<String, dynamic>>(<String, dynamic>{});
       return res.data['code'] as String?;
     } catch (_) {
@@ -66,7 +67,7 @@ class ReferralService {
     if (code.isEmpty) return null;
     try {
       final res = await _fn
-          .httpsCallable('resolveInviteCode')
+          .httpsCallable('resolveInviteCode', kCallableOptions)
           .call<Map<String, dynamic>>({'code': code});
       if (res.data['found'] != true) return null;
       return res.data['referrerUid'] as String?;

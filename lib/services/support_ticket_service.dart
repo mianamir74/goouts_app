@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'user_service.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 class SupportTicketService {
   final _db   = FirebaseFirestore.instance;
@@ -181,7 +182,12 @@ class SupportTicketService {
           .collection('support_requests')
           .doc(ticketId)
           .update({'unreadByUser': false});
-    } catch (_) {}
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(
+        e, st, reason: 'support_ticket_service: unhandled error (was a bare empty catch)',
+        fatal: false,
+      );
+    }
   }
 
   // ── Messages stream ───────────────────────────────────────────────────────
